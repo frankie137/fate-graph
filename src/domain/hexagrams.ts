@@ -31,6 +31,7 @@ export interface Hexagram {
 }
 
 export const LINE_COUNT = 6;
+export const LINE_POSITION_NAMES = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
 export const HEXAGRAM_COUNT = 64;
 
 const TRIGRAM_LIST: Trigram[] = [

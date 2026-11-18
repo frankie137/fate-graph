@@ -3,6 +3,7 @@ import type { ClassicLine, GuideLine, NiCommentaryAvailable, Source } from '../c
 import {
   HEXAGRAM_COUNT,
   LINE_COUNT,
+  LINE_POSITION_NAMES,
   changedHexagram,
   hexagramByNumber,
   nuclearHexagram,
@@ -10,12 +11,14 @@ import {
   reversedHexagram,
   type Hexagram,
 } from '../domain/hexagrams.ts';
+import { formatCastTime, type CastReading } from './casting.ts';
 import { h } from './dom.ts';
 import { createHexagramChip, createLabelledFigure, createLineStack } from './figure.ts';
 
 export interface DetailPanelCallbacks {
   onNavigate(hexagram: Hexagram): void;
   onClose(): void;
+  onExploreRelations(hexagram: Hexagram): void;
 }
 
 type TabKey = 'guide' | 'text' | 'picture' | 'ni' | 'relations';
@@ -27,8 +30,6 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'ni', label: '倪师讲解' },
   { key: 'relations', label: '卦变' },
 ];
-
-const LINE_POSITION_NAMES = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
 
 function section(title: string, children: (Node | null | undefined | false)[]): HTMLElement {
   return h('section', { class: 'block' }, [h('h3', { class: 'block-title', text: title }), ...children]);
@@ -65,6 +66,7 @@ function sourceList(sources: Source[]): HTMLElement {
 export class DetailPanel {
   private readonly root: HTMLElement;
   private readonly callbacks: DetailPanelCallbacks;
+  private reading?: CastReading;
   private activeTab: TabKey = 'guide';
   private hexagram: Hexagram | null = null;
 
@@ -73,7 +75,9 @@ export class DetailPanel {
     this.callbacks = callbacks;
   }
 
-  show(hexagram: Hexagram): void {
+  show(hexagram: Hexagram, reading?: CastReading): void {
+    this.reading = reading;
+    if (reading) this.activeTab = 'picture';
     this.hexagram = hexagram;
     this.root.hidden = false;
     this.render();
@@ -124,13 +128,22 @@ export class DetailPanel {
         createLabelledFigure(hexagram),
         h('div', { class: 'panel-title' }, [
           h('p', { class: 'eyebrow', text: `第 ${hexagram.number} 卦 · ${hexagram.fullName}` }),
-          h('h2', {}, [
+          h('h2', { attrs: { tabindex: '-1' } }, [
             h('span', { text: hexagram.name }),
             h('span', { class: 'pinyin', text: hexagram.pinyin }),
           ]),
+          this.reading
+            ? h('p', { class: 'cast-time', text: `起卦于 ${formatCastTime(this.reading.castAt)}` })
+            : null,
           guide ? h('p', { class: 'keyword', text: guide.keyword }) : null,
         ]),
       ]),
+      this.reading?.question
+        ? h('div', { class: 'reading-question' }, [
+            h('strong', { text: '本次所问' }),
+            h('p', { text: this.reading.question }),
+          ])
+        : null,
     ]);
   }
 
@@ -149,6 +162,7 @@ export class DetailPanel {
           },
           on: {
             click: () => {
+              if (tab.key === 'relations') this.callbacks.onExploreRelations(this.hexagram!);
               this.activeTab = tab.key;
               this.render();
               this.scrollToTabStart();

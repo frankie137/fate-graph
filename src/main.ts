@@ -8,6 +8,7 @@ import {
   saveTheme,
   type Theme,
 } from './theme/themes.ts';
+import { bindCasting, type CastReading } from './ui/casting.ts';
 import { DetailPanel } from './ui/detail-panel.ts';
 import { h } from './ui/dom.ts';
 import { createHexagramChip } from './ui/figure.ts';
@@ -24,6 +25,7 @@ function requireElement<T extends HTMLElement>(id: string): T {
 const tooltip = requireElement('tooltip');
 const rotateToggle = requireElement<HTMLButtonElement>('rotate-toggle');
 const catalogDialog = requireElement<HTMLDialogElement>('catalog-dialog');
+const castDialog = requireElement<HTMLDialogElement>('cast-dialog');
 const primerDialog = requireElement<HTMLDialogElement>('primer-dialog');
 
 const themeToggle = requireElement<HTMLButtonElement>('theme-toggle');
@@ -44,6 +46,7 @@ const scene = new SphereScene(
 const panel = new DetailPanel(requireElement('panel'), {
   onNavigate: (hexagram) => navigateTo(hexagram),
   onClose: () => navigateTo(null),
+  onExploreRelations: (hexagram) => scene.setSelection(hexagram),
 });
 
 const searchBox = new SearchBox(requireElement('search'), (hexagram) => navigateTo(hexagram));
@@ -70,13 +73,15 @@ function hexagramFromHash(): Hexagram | null {
 }
 
 function applyRoute(): void {
+  if (castDialog.open) castDialog.close();
   const hexagram = hexagramFromHash();
+  const reading: CastReading | undefined = typeof history.state?.castAt === 'number' ? history.state : undefined;
   if (hexagram) {
-    panel.show(hexagram);
+    panel.show(hexagram, reading);
   } else {
     panel.hide();
   }
-  scene.setSelection(hexagram, { focus: true });
+  scene.setSelection(hexagram, { focus: true, showRelations: !reading });
   syncRotateToggle();
   document.title = hexagram ? `${hexagram.name} · 六十四卦` : '六十四卦 · 卦象球';
 }
@@ -195,7 +200,7 @@ rotateToggle.addEventListener('click', () => {
 
 document.addEventListener('keydown', (event) => {
   const isTyping = event.target instanceof HTMLInputElement;
-  const dialogOpen = catalogDialog.open || primerDialog.open;
+  const dialogOpen = catalogDialog.open || primerDialog.open || castDialog.open;
   if (event.key === '/' && !isTyping && !dialogOpen) {
     event.preventDefault();
     searchBox.focus();
@@ -207,6 +212,17 @@ document.addEventListener('keydown', (event) => {
 });
 
 window.addEventListener('hashchange', applyRoute);
+
+bindCasting(requireElement('start-cast'), castDialog, (hexagram, reading) => {
+  const hash = `#/${hexagram.number}`;
+  if (window.location.hash === hash) {
+    history.replaceState(reading, '', hash);
+  } else {
+    history.pushState(reading, '', hash);
+  }
+  applyRoute();
+  document.querySelector<HTMLElement>('.panel-title h2')?.focus({ preventScroll: true });
+});
 
 buildCatalog();
 buildTrigramTable();

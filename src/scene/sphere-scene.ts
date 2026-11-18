@@ -284,6 +284,7 @@ export class SphereScene {
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   private colors: SceneColors;
+  private showRelations = true;
   private selected: Hexagram | null = null;
   private hovered: NodeView | null = null;
   private related = new Set<number>();
@@ -371,8 +372,10 @@ export class SphereScene {
   }
 
   /** Highlights a hexagram and its relations, and optionally turns the sphere to face it. */
-  setSelection(hexagram: Hexagram | null, options: { focus?: boolean } = {}): void {
-    if (hexagram?.code !== this.selected?.code) {
+  setSelection(hexagram: Hexagram | null, options: { focus?: boolean; showRelations?: boolean } = {}): void {
+    const showRelations = options.showRelations ?? true;
+    if (hexagram?.code !== this.selected?.code || showRelations !== this.showRelations) {
+      this.showRelations = showRelations;
       this.selected = hexagram;
       this.rebuildSelection();
     }
@@ -524,6 +527,7 @@ export class SphereScene {
     this.related.add(selected.code);
     this.halo.position.copy(origin);
     this.halo.visible = true;
+    if (!this.showRelations) return;
 
     const changeArcs: THREE.Vector3[][] = [];
     for (let line = 1; line <= LINE_COUNT; line += 1) {

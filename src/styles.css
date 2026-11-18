@@ -1092,3 +1092,102 @@ button {
     transition: none !important;
   }
 }
+
+.cast-button {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.cast-dialog {
+  width: min(340px, calc(100vw - 32px));
+}
+
+.cast-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.cast-form textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.cast-form button {
+  justify-self: end;
+}
+
+.cast-form button:disabled {
+  color: var(--text-faint);
+  border-color: var(--border);
+  cursor: default;
+}
+
+.reading-question {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.reading-question strong {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.reading-question p {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cast-time,
+.cast-row {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.cast-time {
+  margin: 2px 0 16px;
+}
+
+.cast-lines {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+  padding: 18px 16px;
+  border-block: 1px solid var(--border);
+}
+
+.cast-row {
+  display: grid;
+  grid-template-columns: 2em 1fr 2em;
+  align-items: center;
+  gap: 18px;
+}
+
+.cast-row .line {
+  height: 8px;
+}
+
+.cast-row .line:not(.is-yang, .is-yin) {
+  border-bottom: 1px dotted var(--border-strong);
+}
+
+.cast-value {
+  text-align: right;
+}
+
+.cast-progress {
+  margin: 16px 0 0;
+  color: var(--accent);
+  text-align: center;
+  font-family: var(--font-serif);
+}
