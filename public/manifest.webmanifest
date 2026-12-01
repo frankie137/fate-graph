@@ -1,0 +1,23 @@
+{
+  "name": "六十四卦 · 卦象球",
+  "short_name": "六十四卦",
+  "description": "把《易经》六十四卦画成一个可以旋转的球，每一卦都配有讲解",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d0d0f",
+  "theme_color": "#0d0d0f",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

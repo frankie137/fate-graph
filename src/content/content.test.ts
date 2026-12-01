@@ -42,5 +42,14 @@ describe.each(HEXAGRAMS)('content of hexagram $number $name', (hexagram) => {
     commentary.humanWay.lines.slice(0, 6).forEach((line, index) => {
       expect(line.startsWith(classic.lines[index].label)).toBe(true);
     });
+    expect(commentary.yangzhai).toBeDefined();
+    expect(commentary.yangzhai?.placement).not.toBe('');
+    expect(commentary.yangzhai?.effects.length).toBeGreaterThan(0);
+    for (const effect of commentary.yangzhai?.effects ?? []) {
+      expect(effect).not.toBe('');
+    }
+    for (const caution of commentary.yangzhai?.cautions ?? []) {
+      expect(caution).not.toBe('');
+    }
   });
 });

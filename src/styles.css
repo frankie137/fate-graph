@@ -113,6 +113,9 @@ button {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   font-family: var(--font-serif);
   font-size: 22px;
@@ -121,8 +124,15 @@ button {
   white-space: nowrap;
 }
 
+.brand-logo {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: block;
+}
+
 .brand span {
-  margin-left: 10px;
+  margin-left: 2px;
   color: var(--accent);
   font-size: 14px;
   font-weight: 400;
@@ -711,6 +721,70 @@ button {
   color: var(--accent);
 }
 
+.yangzhai-meta {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.yangzhai-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.yangzhai-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.yangzhai-meta p {
+  margin: 0;
+}
+
+.yangzhai-placement {
+  color: var(--text);
+}
+
+.yangzhai-timing {
+  margin-top: 6px !important;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.yangzhai-timing strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.yangzhai-cautions {
+  margin: 12px 0 10px;
+  padding: 12px 14px 4px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--accent-soft);
+}
+
+.yangzhai-cautions-title {
+  margin: 0 0 6px !important;
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.yangzhai-cautions .bullets li {
+  color: var(--text);
+}
+
 .glossary {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -959,6 +1033,18 @@ button {
   font-size: 12.5px;
 }
 
+.trigram-cell-yangzhai {
+  margin-top: 2px;
+  color: var(--text-faint);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.primer-list {
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -1036,7 +1122,13 @@ button {
 
   .brand {
     flex: 1;
+    gap: 8px;
     font-size: 20px;
+  }
+
+  .brand-logo {
+    width: 26px;
+    height: 26px;
   }
 
   .brand span {

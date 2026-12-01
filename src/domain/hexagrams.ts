@@ -12,6 +12,10 @@ export interface Trigram {
   name: string;
   nature: string;
   symbol: string;
+  /** Later Heaven Bagua (后天八卦) compass direction used in yangzhai. */
+  direction: string;
+  /** Corresponding family member in Later Heaven Bagua yangzhai. */
+  familyRole: string;
   /** 3-bit code, bit 0 is the bottom line. */
   code: number;
 }
@@ -35,14 +39,14 @@ export const LINE_POSITION_NAMES = ['初爻', '二爻', '三爻', '四爻', '五
 export const HEXAGRAM_COUNT = 64;
 
 const TRIGRAM_LIST: Trigram[] = [
-  { key: 'qian', name: '乾', nature: '天', symbol: '☰', code: 0b111 },
-  { key: 'dui', name: '兑', nature: '泽', symbol: '☱', code: 0b011 },
-  { key: 'li', name: '离', nature: '火', symbol: '☲', code: 0b101 },
-  { key: 'zhen', name: '震', nature: '雷', symbol: '☳', code: 0b001 },
-  { key: 'xun', name: '巽', nature: '风', symbol: '☴', code: 0b110 },
-  { key: 'kan', name: '坎', nature: '水', symbol: '☵', code: 0b010 },
-  { key: 'gen', name: '艮', nature: '山', symbol: '☶', code: 0b100 },
-  { key: 'kun', name: '坤', nature: '地', symbol: '☷', code: 0b000 },
+  { key: 'qian', name: '乾', nature: '天', symbol: '☰', direction: '西北', familyRole: '父/夫', code: 0b111 },
+  { key: 'dui', name: '兑', nature: '泽', symbol: '☱', direction: '正西', familyRole: '少女', code: 0b011 },
+  { key: 'li', name: '离', nature: '火', symbol: '☲', direction: '正南', familyRole: '次女', code: 0b101 },
+  { key: 'zhen', name: '震', nature: '雷', symbol: '☳', direction: '正东', familyRole: '长子', code: 0b001 },
+  { key: 'xun', name: '巽', nature: '风', symbol: '☴', direction: '东南', familyRole: '长女', code: 0b110 },
+  { key: 'kan', name: '坎', nature: '水', symbol: '☵', direction: '正北', familyRole: '次子', code: 0b010 },
+  { key: 'gen', name: '艮', nature: '山', symbol: '☶', direction: '东北', familyRole: '三子', code: 0b100 },
+  { key: 'kun', name: '坤', nature: '地', symbol: '☷', direction: '西南', familyRole: '母/妻', code: 0b000 },
 ];
 
 export const TRIGRAMS: Record<TrigramKey, Trigram> = Object.fromEntries(

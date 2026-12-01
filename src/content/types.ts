@@ -68,8 +68,21 @@ export interface NiCommentaryAvailable {
   };
   /** Divination remarks from his 先天卦, 后天卦 and 流年卦 readings. */
   divination?: string[];
+  /** Yangzhai (阳宅 / 地脉道) correspondence and precautions from his Tianji teachings. */
+  yangzhai?: YangzhaiNote;
   sources: Source[];
   note?: string;
+}
+
+export interface YangzhaiNote {
+  /** Which family member (upper trigram) resides in which compass direction (lower trigram). */
+  placement: string;
+  /** When the formation applies or dissolves (e.g., marriage, age, co-residence). */
+  timing?: string;
+  /** Key effects on marriage, career, temperament, and health. */
+  effects: string[];
+  /** Precautions, zodiac/surname taboos, and remedies. */
+  cautions?: string[];
 }
 
 export interface NiCommentaryMissing {

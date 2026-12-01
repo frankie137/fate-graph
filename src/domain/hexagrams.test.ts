@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   HEXAGRAMS,
+  TRIGRAMS,
   changedHexagram,
   hexagramByNumber,
   lineTitles,
@@ -28,6 +29,15 @@ describe('hexagram table', () => {
 
   it('labels lines from bottom to top', () => {
     expect(lineTitles(hexagramByNumber(3))).toEqual(['初九', '六二', '六三', '六四', '九五', '上六']);
+  });
+
+  it('assigns distinct Later Heaven Bagua directions and family roles to all eight trigrams', () => {
+    const trigrams = Object.values(TRIGRAMS);
+    expect(new Set(trigrams.map((trigram) => trigram.direction)).size).toBe(8);
+    expect(new Set(trigrams.map((trigram) => trigram.familyRole)).size).toBe(8);
+    expect(TRIGRAMS.qian.direction).toBe('西北');
+    expect(TRIGRAMS.kun.direction).toBe('西南');
+    expect(TRIGRAMS.zhen.direction).toBe('正东');
   });
 });
 

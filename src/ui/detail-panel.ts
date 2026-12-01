@@ -1,5 +1,5 @@
 import { classicOf, guideOf, niCommentaryOf, pictureOf } from '../content/index.ts';
-import type { ClassicLine, GuideLine, NiCommentaryAvailable, Source } from '../content/types.ts';
+import type { ClassicLine, GuideLine, NiCommentaryAvailable, Source, YangzhaiNote } from '../content/types.ts';
 import {
   HEXAGRAM_COUNT,
   LINE_COUNT,
@@ -330,10 +330,10 @@ export class DetailPanel {
     if (ni.status === 'missing') {
       return h('div', {}, [notice('暂缺：没有找到这一卦可靠的倪师讲解文字。'), h('p', { class: 'hint', text: ni.note })]);
     }
-    return this.renderNiCommentary(ni);
+    return this.renderNiCommentary(hexagram, ni);
   }
 
-  private renderNiCommentary(ni: NiCommentaryAvailable): HTMLElement {
+  private renderNiCommentary(hexagram: Hexagram, ni: NiCommentaryAvailable): HTMLElement {
     return h('div', {}, [
       h('p', {
         class: 'hint',
@@ -349,8 +349,44 @@ export class DetailPanel {
         ? section('逐爻要点', [bulletList(ni.humanWay.lines)])
         : null,
       ni.divination?.length ? section('占断要点', [bulletList(ni.divination)]) : null,
+      ni.yangzhai ? this.renderYangzhaiSection(hexagram, ni.yangzhai) : null,
       ni.note ? h('p', { class: 'hint', text: ni.note }) : null,
       section('出处', [sourceList(ni.sources)]),
+    ]);
+  }
+
+  private renderYangzhaiSection(hexagram: Hexagram, yangzhai: YangzhaiNote): HTMLElement {
+    return section('阳宅（地脉道）', [
+      h('div', { class: 'yangzhai-meta' }, [
+        h('div', { class: 'yangzhai-badges' }, [
+          h('span', {
+            class: 'yangzhai-badge',
+            text: `居住者（上卦）· ${hexagram.upper.name} ${hexagram.upper.familyRole}`,
+          }),
+          h('span', {
+            class: 'yangzhai-badge',
+            text: `方位（下卦）· ${hexagram.lower.name} ${hexagram.lower.direction}`,
+          }),
+        ]),
+        h('p', { class: 'yangzhai-placement', text: yangzhai.placement }),
+        yangzhai.timing
+          ? h('p', { class: 'yangzhai-timing' }, [
+              h('strong', { text: '成立时机：' }),
+              document.createTextNode(yangzhai.timing),
+            ])
+          : null,
+      ]),
+      bulletList(yangzhai.effects),
+      yangzhai.cautions?.length
+        ? h('div', { class: 'yangzhai-cautions' }, [
+            h('p', { class: 'yangzhai-cautions-title', text: '注意事项与禁忌' }),
+            bulletList(yangzhai.cautions),
+          ])
+        : null,
+      h('p', {
+        class: 'hint',
+        text: '通用忌讳（厨房压西北/西南/正东、厕所居中宫、南半球南北对调等）可点顶栏「新手指南」查看。',
+      }),
     ]);
   }
 

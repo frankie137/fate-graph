@@ -3,7 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d0d0f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="六十四卦" />
     <title>六十四卦 · 卦象球</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
@@ -11,7 +20,71 @@
       <main class="stage" id="stage">
         <div class="stage-view" id="stage-view"></div>
         <div class="toolbar">
-          <h1 class="brand">六十四卦<span>卦象球</span></h1>
+          <h1 class="brand">
+            <svg class="brand-logo" viewBox="0 0 512 512" aria-hidden="true">
+              <circle cx="256" cy="256" r="244" fill="var(--surface)" stroke="var(--accent)" stroke-opacity="0.55" stroke-width="10" />
+              <g fill="var(--yang)">
+                <g transform="rotate(0 256 256)">
+                  <rect x="215" y="109.75" width="82" height="16.5" rx="4.6" />
+                  <rect x="215" y="78.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="266" y="78.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="215" y="47.75" width="82" height="16.5" rx="4.6" />
+                </g>
+                <g transform="rotate(45 256 256)">
+                  <rect x="215" y="109.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="266" y="109.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="215" y="78.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="266" y="78.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="215" y="47.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="266" y="47.75" width="31" height="16.5" rx="4.6" />
+                </g>
+                <g transform="rotate(90 256 256)">
+                  <rect x="215" y="109.75" width="82" height="16.5" rx="4.6" />
+                  <rect x="215" y="78.75" width="82" height="16.5" rx="4.6" />
+                  <rect x="215" y="47.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="266" y="47.75" width="31" height="16.5" rx="4.6" />
+                </g>
+                <g transform="rotate(135 256 256)">
+                  <rect x="215" y="109.75" width="82" height="16.5" rx="4.6" />
+                  <rect x="215" y="78.75" width="82" height="16.5" rx="4.6" />
+                  <rect x="215" y="47.75" width="82" height="16.5" rx="4.6" />
+                </g>
+                <g transform="rotate(180 256 256)">
+                  <rect x="215" y="109.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="266" y="109.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="215" y="78.75" width="82" height="16.5" rx="4.6" />
+                  <rect x="215" y="47.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="266" y="47.75" width="31" height="16.5" rx="4.6" />
+                </g>
+                <g transform="rotate(225 256 256)">
+                  <rect x="215" y="109.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="266" y="109.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="215" y="78.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="266" y="78.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="215" y="47.75" width="82" height="16.5" rx="4.6" />
+                </g>
+                <g transform="rotate(270 256 256)">
+                  <rect x="215" y="109.75" width="82" height="16.5" rx="4.6" />
+                  <rect x="215" y="78.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="266" y="78.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="215" y="47.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="266" y="47.75" width="31" height="16.5" rx="4.6" />
+                </g>
+                <g transform="rotate(315 256 256)">
+                  <rect x="215" y="109.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="266" y="109.75" width="31" height="16.5" rx="4.6" />
+                  <rect x="215" y="78.75" width="82" height="16.5" rx="4.6" />
+                  <rect x="215" y="47.75" width="82" height="16.5" rx="4.6" />
+                </g>
+              </g>
+              <circle cx="256" cy="256" r="102" fill="var(--surface)" />
+              <path d="M 256 154 A 102 102 0 0 0 256 358 A 51 51 0 0 1 256 256 A 51 51 0 0 0 256 154 Z" fill="var(--yang)" />
+              <circle cx="256" cy="205" r="16" fill="var(--surface)" />
+              <circle cx="256" cy="307" r="16" fill="var(--yang)" />
+              <circle cx="256" cy="256" r="102" fill="none" stroke="var(--accent)" stroke-width="8" />
+            </svg>
+            六十四卦<span>卦象球</span>
+          </h1>
           <div class="search" id="search"></div>
           <div class="toolbar-buttons">
             <button type="button" class="pill-button cast-button" id="start-cast" aria-haspopup="dialog">起卦</button>
@@ -89,7 +162,7 @@
           《易经》的符号只有两种：一条连着的横线是<b>阳爻</b>，中间断开的横线是<b>阴爻</b>。阳代表刚健、主动、明亮，阴代表柔顺、承受、收敛。两者没有好坏之分，关键看它出现在什么位置、什么时机。
         </p>
         <h3>二、八卦：三根爻一组</h3>
-        <p>三根爻叠在一起，一共有八种组合，就是八卦。每一卦对应一种自然现象和一种性质：</p>
+        <p>三根爻叠在一起，一共有八种组合，就是八卦。每一卦对应一种自然现象，在后天八卦阳宅中也对应一个方位与家庭成员：</p>
         <div class="trigram-table" id="trigram-table"></div>
         <h3>三、六十四卦：两个八卦相叠</h3>
         <p>
@@ -110,6 +183,17 @@
         <p>
           先读乾、坤两卦，它们是其余六十二卦的基础。之后按卦序往下读，或者从一个你感兴趣的卦出发，沿着连线看它的六个变卦，体会“只差一爻”带来的处境变化。
         </p>
+        <h3>七、阳宅方位与通用注意事项</h3>
+        <p>
+          倪海厦《天纪·地脉道》以<b>上卦（外卦）代表居住者</b>、<b>下卦（内卦）代表房屋后天八卦方位</b>，8 种家庭身份 × 8 个方位正好组成六十四卦。各卦的具体格局、成立时机与禁忌见每卦「倪师讲解」中的“阳宅（地脉道）”一节。此外，全宅布局还有几条通用忌讳：
+        </p>
+        <ul class="bullets primer-list">
+          <li><b>长幼有序、各安其位：</b>父母宜居西北乾位（父成乾为天、母成地天泰）；未婚子女以归回各自本位为基准（男主切忌居西南坤位成天地否）。</li>
+          <li><b>厨房忌压关键六亲位：</b>厨房属火、带刀象，大忌落在西北乾位（火烧天门，伤父/男主人）、西南坤位（伤母/女主人）与正东震位（伤长子）。</li>
+          <li><b>厕所忌居房屋正中（中宫）：</b>中宫如同宅之心脉，设厕所主浊气冲心，不利全家人健康与运势。</li>
+          <li><b>客厅、床位与书桌：</b>西北乾位若作客厅，主男主人常在外奔波、夫妻聚少离多；床脚与书桌朝向宜避冲煞、取吉方。</li>
+          <li><b>立向与南北半球：</b>房屋立向避犯“八煞黄泉”；在南半球应用时南北方位须作对调；调整房间定位后通常约一季（三个月）起显现变化。</li>
+        </ul>
       </div>
     </dialog>
 

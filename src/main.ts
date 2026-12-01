@@ -124,6 +124,10 @@ function buildTrigramTable(): void {
         h('span', { class: 'trigram-symbol', text: trigram.symbol }),
         h('span', { class: 'trigram-cell-name', text: trigram.name }),
         h('span', { class: 'trigram-cell-nature', text: trigram.nature }),
+        h('span', {
+          class: 'trigram-cell-yangzhai',
+          text: `${trigram.direction}·${trigram.familyRole}`,
+        }),
       ]),
     ),
   );

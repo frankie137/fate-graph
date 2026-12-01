@@ -163,4 +163,5 @@ export function applyThemeToDocument(theme: Theme): void {
   root.style.setProperty('--relation-reversed', theme.scene.relations.reversed);
   root.style.setProperty('--relation-nuclear', theme.scene.relations.nuclear);
   root.style.colorScheme = theme.scheme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.css.bg);
 }
