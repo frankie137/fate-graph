@@ -88,6 +88,7 @@
           <div class="search" id="search"></div>
           <div class="toolbar-buttons">
             <button type="button" class="pill-button cast-button" id="start-cast" aria-haspopup="dialog">起卦</button>
+            <button type="button" class="pill-button" id="open-history" aria-haspopup="dialog">历史</button>
             <button type="button" class="pill-button" id="open-catalog">卦序表</button>
             <button type="button" class="pill-button" id="open-primer">新手指南</button>
             <div class="theme-picker" id="theme-picker">
@@ -127,19 +128,93 @@
 
     <dialog class="dialog cast-dialog" id="cast-dialog" aria-labelledby="cast-title">
       <header class="dialog-header">
-        <h2 id="cast-title">六爻起卦</h2>
+        <h2 id="cast-title">起卦</h2>
         <form method="dialog"><button class="icon-button" aria-label="取消起卦">×</button></form>
       </header>
       <form id="cast-form" class="cast-form">
+        <div class="cast-method-group" role="radiogroup" aria-label="起卦方式">
+          <button type="button" class="cast-method-option" data-method="liuyao" role="radio" aria-checked="true">
+            六爻起卦
+          </button>
+          <button type="button" class="cast-method-option" data-method="meihua" role="radio" aria-checked="false">
+            梅花易数
+          </button>
+        </div>
+        <div class="meihua-mode-group" id="meihua-mode-group" role="radiogroup" aria-label="梅花起卦法" hidden>
+          <button type="button" class="meihua-mode-option" data-meihua-mode="time" role="radio" aria-checked="true">时间</button>
+          <button type="button" class="meihua-mode-option" data-meihua-mode="number" role="radio" aria-checked="false">数字</button>
+          <button type="button" class="meihua-mode-option" data-meihua-mode="count" role="radio" aria-checked="false">物声</button>
+          <button type="button" class="meihua-mode-option" data-meihua-mode="text" role="radio" aria-checked="false">字数</button>
+          <button type="button" class="meihua-mode-option" data-meihua-mode="direction" role="radio" aria-checked="false">方位</button>
+        </div>
+        <p class="hint cast-method-hint" id="cast-method-hint"></p>
         <label for="cast-question">想清楚这次要问的事，把问题写下来。</label>
         <textarea id="cast-question" rows="3" placeholder="我想问……" required autofocus></textarea>
+
+        <div class="meihua-fields" id="meihua-fields-number" hidden>
+          <div class="meihua-field-row">
+            <label class="meihua-field">
+              <span>第一数（上卦）</span>
+              <input id="meihua-num-1" type="number" min="1" step="1" inputmode="numeric" placeholder="正整数" />
+            </label>
+            <label class="meihua-field">
+              <span>第二数（下卦）</span>
+              <input id="meihua-num-2" type="number" min="1" step="1" inputmode="numeric" placeholder="正整数" />
+            </label>
+          </div>
+          <label class="meihua-field">
+            <span>第三数（选填，留空则加当前时辰定动爻）</span>
+            <input id="meihua-num-3" type="number" min="1" step="1" inputmode="numeric" placeholder="选填，如报三数或笔画数" />
+          </label>
+        </div>
+
+        <div class="meihua-fields" id="meihua-fields-count" hidden>
+          <label class="meihua-field">
+            <span>物数 / 声数（上卦，时辰配下卦）</span>
+            <input id="meihua-count" type="number" min="1" step="1" inputmode="numeric" placeholder="例如：3" />
+          </label>
+          <label class="meihua-field">
+            <span>所见之物或所闻之声（选填）</span>
+            <input id="meihua-count-note" type="text" maxlength="40" placeholder="例如：窗外三声鸟鸣、门口五人" />
+          </label>
+        </div>
+
+        <div class="meihua-fields" id="meihua-fields-text" hidden>
+          <div class="meihua-field-header">
+            <label for="meihua-text">起卦字句（至少 2 字，按前轻后重平分）</label>
+            <button type="button" class="inline-link-button" id="meihua-use-question">填入上方所问</button>
+          </div>
+          <input id="meihua-text" type="text" placeholder="输入心中想到的字词或句子……" />
+          <p class="hint meihua-text-count" id="meihua-text-count"></p>
+        </div>
+
+        <div class="meihua-fields" id="meihua-fields-direction" hidden>
+          <label class="meihua-field">
+            <span>所见物象 / 来人（上卦）</span>
+            <select id="meihua-object"></select>
+          </label>
+          <label class="meihua-field">
+            <span>所在方位（下卦 · 后天八卦方位）</span>
+            <select id="meihua-direction"></select>
+          </label>
+        </div>
+
         <button type="submit" class="pill-button cast-button" disabled>确认起卦</button>
       </form>
       <div id="cast-reveal" hidden>
         <p class="cast-time" id="cast-time"></p>
+        <p class="cast-lunar" id="cast-lunar" hidden></p>
         <div class="cast-lines" id="cast-lines"></div>
         <p class="cast-progress" id="cast-progress" role="status"></p>
       </div>
+    </dialog>
+
+    <dialog class="dialog history-dialog" id="history-dialog" aria-labelledby="history-title">
+      <header class="dialog-header">
+        <h2 id="history-title">占问历史</h2>
+        <form method="dialog"><button class="icon-button" aria-label="关闭">×</button></form>
+      </header>
+      <div id="history-body"></div>
     </dialog>
 
     <dialog class="dialog" id="catalog-dialog" aria-labelledby="catalog-title">

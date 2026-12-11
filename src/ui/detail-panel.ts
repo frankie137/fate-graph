@@ -11,7 +11,15 @@ import {
   reversedHexagram,
   type Hexagram,
 } from '../domain/hexagrams.ts';
-import { formatCastTime, type CastReading } from './casting.ts';
+import {
+  MEIHUA_MODE_TITLES,
+  elementOf,
+  meihuaStepsOf,
+  resolveMeihuaReading,
+  type BodyUseRelation,
+  type MeihuaReading,
+} from '../domain/meihua.ts';
+import { CAST_METHOD_LABELS, formatCastTime, type CastReading } from './casting.ts';
 import { h } from './dom.ts';
 import { createHexagramChip, createLabelledFigure, createLineStack } from './figure.ts';
 
@@ -21,9 +29,9 @@ export interface DetailPanelCallbacks {
   onExploreRelations(hexagram: Hexagram): void;
 }
 
-type TabKey = 'guide' | 'text' | 'picture' | 'ni' | 'relations';
+type TabKey = 'meihua' | 'guide' | 'text' | 'picture' | 'ni' | 'relations';
 
-const TABS: { key: TabKey; label: string }[] = [
+const BASE_TABS: { key: TabKey; label: string }[] = [
   { key: 'guide', label: '入门' },
   { key: 'text', label: '原文逐爻' },
   { key: 'picture', label: '图解' },
@@ -67,6 +75,7 @@ export class DetailPanel {
   private readonly root: HTMLElement;
   private readonly callbacks: DetailPanelCallbacks;
   private reading?: CastReading;
+  private meihua?: MeihuaReading;
   private activeTab: TabKey = 'guide';
   private hexagram: Hexagram | null = null;
 
@@ -77,7 +86,17 @@ export class DetailPanel {
 
   show(hexagram: Hexagram, reading?: CastReading): void {
     this.reading = reading;
-    if (reading) this.activeTab = 'picture';
+    this.meihua =
+      reading?.method === 'meihua' && reading.meihua
+        ? resolveMeihuaReading(reading.meihua)
+        : undefined;
+    if (this.meihua) {
+      this.activeTab = 'meihua';
+    } else if (reading) {
+      this.activeTab = 'picture';
+    } else if (this.activeTab === 'meihua') {
+      this.activeTab = 'guide';
+    }
     this.hexagram = hexagram;
     this.root.hidden = false;
     this.render();
@@ -125,7 +144,16 @@ export class DetailPanel {
         iconButton('关闭', '×', () => this.callbacks.onClose()),
       ]),
       h('div', { class: 'panel-identity' }, [
-        createLabelledFigure(hexagram),
+        createLabelledFigure(
+          hexagram,
+          this.meihua
+            ? {
+                highlightLine: this.meihua.snapshot.movingLine,
+                upperTag: this.meihua.bodyPosition === 'upper' ? '体' : '用',
+                lowerTag: this.meihua.bodyPosition === 'lower' ? '体' : '用',
+              }
+            : undefined,
+        ),
         h('div', { class: 'panel-title' }, [
           h('p', { class: 'eyebrow', text: `第 ${hexagram.number} 卦 · ${hexagram.fullName}` }),
           h('h2', { attrs: { tabindex: '-1' } }, [
@@ -133,7 +161,18 @@ export class DetailPanel {
             h('span', { class: 'pinyin', text: hexagram.pinyin }),
           ]),
           this.reading
-            ? h('p', { class: 'cast-time', text: `起卦于 ${formatCastTime(this.reading.castAt)}` })
+            ? h('p', {
+                class: 'cast-time',
+                text: this.meihua
+                  ? `梅花易数 · ${MEIHUA_MODE_TITLES[this.meihua.mode]} · ${formatCastTime(this.reading.castAt)}`
+                  : `${CAST_METHOD_LABELS[this.reading.method]} · ${formatCastTime(this.reading.castAt)}`,
+              })
+            : null,
+          this.meihua
+            ? h('p', {
+                class: 'cast-submeta',
+                text: `${this.meihua.snapshot.inputSummary ?? this.meihua.snapshot.lunar.label} · ${LINE_POSITION_NAMES[this.meihua.snapshot.movingLine - 1]}动`,
+              })
             : null,
           guide ? h('p', { class: 'keyword', text: guide.keyword }) : null,
         ]),
@@ -148,10 +187,13 @@ export class DetailPanel {
   }
 
   private renderTabs(): HTMLElement {
+    const tabs = this.meihua
+      ? [{ key: 'meihua' as const, label: '梅花排盘' }, ...BASE_TABS]
+      : BASE_TABS;
     return h(
       'nav',
       { class: 'tabs', attrs: { role: 'tablist' } },
-      TABS.map((tab) =>
+      tabs.map((tab) =>
         h('button', {
           class: tab.key === this.activeTab ? 'tab is-active' : 'tab',
           text: tab.label,
@@ -194,6 +236,8 @@ export class DetailPanel {
 
   private renderTab(hexagram: Hexagram): HTMLElement {
     switch (this.activeTab) {
+      case 'meihua':
+        return this.meihua ? this.renderMeihuaTab(hexagram, this.meihua) : this.renderGuideTab(hexagram);
       case 'guide':
         return this.renderGuideTab(hexagram);
       case 'text':
@@ -205,6 +249,147 @@ export class DetailPanel {
       case 'relations':
         return this.renderRelationsTab(hexagram);
     }
+  }
+
+  private renderMeihuaTab(hexagram: Hexagram, meihua: MeihuaReading): HTMLElement {
+    const { snapshot, base, nuclear, changed } = meihua;
+    const { movingLine } = snapshot;
+    const classic = classicOf(hexagram.number);
+    const guide = guideOf(hexagram.number);
+    const movingClassicLine = classic.lines[movingLine - 1];
+    const movingGuideLine = guide?.lines[movingLine - 1];
+
+    const verdictBadge = (relation: BodyUseRelation) =>
+      h('span', {
+        class: `meihua-verdict is-${relation.kind}`,
+        text: `${relation.label} · ${relation.verdict}`,
+      });
+
+    const triadCard = (
+      stage: string,
+      target: Hexagram,
+      opts: { highlightLine?: number; clickable: boolean; note: string },
+    ): HTMLElement => {
+      const upperRole =
+        target === base || target === changed
+          ? meihua.bodyPosition === 'upper'
+            ? '体'
+            : '用'
+          : '上互';
+      const lowerRole =
+        target === base || target === changed
+          ? meihua.bodyPosition === 'lower'
+            ? '体'
+            : '用'
+          : '下互';
+      const body = [
+        h('span', { class: 'meihua-stage', text: stage }),
+        createLineStack(target, opts.highlightLine),
+        h('strong', { class: 'meihua-hex-name', text: target.fullName }),
+        h('span', {
+          class: 'meihua-trigram-meta',
+          text: `${upperRole} ${target.upper.name}(${elementOf(target.upper)}) · ${lowerRole} ${target.lower.name}(${elementOf(target.lower)})`,
+        }),
+        h('span', { class: 'meihua-stage-note', text: opts.note }),
+      ];
+      if (opts.clickable && target.code !== hexagram.code) {
+        return h(
+          'button',
+          {
+            class: 'meihua-card is-clickable',
+            attrs: { type: 'button', title: `查看第 ${target.number} 卦 ${target.fullName}` },
+            on: { click: () => this.callbacks.onNavigate(target) },
+          },
+          body,
+        );
+      }
+      return h('div', { class: 'meihua-card' }, body);
+    };
+
+    const relationRow = (
+      stage: string,
+      trigramSummary: string,
+      relation: BodyUseRelation,
+      showDescription = true,
+    ): HTMLElement =>
+      h('div', { class: 'meihua-relation-row' }, [
+        h('div', { class: 'meihua-relation-head' }, [
+          h('span', { class: 'meihua-relation-stage', text: stage }),
+          h('span', { class: 'meihua-relation-trigram', text: trigramSummary }),
+          verdictBadge(relation),
+        ]),
+        showDescription ? h('p', { class: 'meihua-relation-desc', text: relation.description }) : null,
+      ]);
+
+    const steps = meihuaStepsOf(meihua);
+
+    return h('div', { class: 'meihua-tab' }, [
+      section('本卦 · 互卦 · 变卦', [
+        h('div', { class: 'meihua-triad' }, [
+          triadCard('本卦 · 现状', base, {
+            highlightLine: movingLine,
+            clickable: false,
+            note: `${LINE_POSITION_NAMES[movingLine - 1]}动`,
+          }),
+          triadCard('互卦 · 过程', nuclear, {
+            clickable: true,
+            note: nuclear.code === base.code ? '互卦同本卦' : '点此查看详解',
+          }),
+          triadCard('变卦 · 趋势', changed, {
+            clickable: true,
+            note: '点此查看详解',
+          }),
+        ]),
+      ]),
+      section('体用生克', [
+        h('p', { class: 'hint' }, [
+          h('span', {
+            text: `以无动爻之${meihua.bodyPosition === 'upper' ? '上卦' : '下卦'}为体：`,
+          }),
+          h('strong', {
+            class: 'meihua-body-highlight',
+            text: `${meihua.bodyTrigram.name}（${meihua.bodyTrigram.nature} · 五行属${meihua.bodyElement}）`,
+          }),
+          h('span', { text: '。体为主、用为事，综合本互变三阶段观其生克。' }),
+        ]),
+        h('div', { class: 'meihua-relations' }, [
+          relationRow(
+            '当下（本用）',
+            `${meihua.useTrigram.name} · ${meihua.useElement}`,
+            meihua.baseRelation,
+          ),
+          relationRow(
+            '过程（上互）',
+            `${nuclear.upper.name} · ${meihua.nuclearUpperElement}`,
+            meihua.nuclearUpperRelation,
+            false,
+          ),
+          relationRow(
+            '过程（下互）',
+            `${nuclear.lower.name} · ${meihua.nuclearLowerElement}`,
+            meihua.nuclearLowerRelation,
+            false,
+          ),
+          relationRow(
+            '结果（变用）',
+            `${meihua.changedUseTrigram.name} · ${meihua.changedUseElement}`,
+            meihua.changedRelation,
+          ),
+        ]),
+      ]),
+      movingClassicLine
+        ? section(`动爻参考 · ${LINE_POSITION_NAMES[movingLine - 1]}`, [
+            this.renderLineCard(hexagram, movingClassicLine, movingGuideLine, movingLine),
+          ])
+        : null,
+      section(`${MEIHUA_MODE_TITLES[meihua.mode]}取数`, [
+        h(
+          'dl',
+          { class: 'meihua-calc' },
+          steps.flatMap((step) => [h('dt', { text: step.label }), h('dd', { text: step.detail })]),
+        ),
+      ]),
+    ]);
   }
 
   private renderGuideTab(hexagram: Hexagram): HTMLElement {
@@ -278,10 +463,12 @@ export class DetailPanel {
       ? oppositeHexagram(hexagram)
       : changedHexagram(hexagram, lineNumber);
     const changeLabel = isExtraStatement ? '六爻全变' : `${LINE_POSITION_NAMES[lineNumber - 1]}变`;
-    return h('article', { class: 'line-card' }, [
+    const isMoving = !isExtraStatement && this.meihua?.snapshot.movingLine === lineNumber;
+    return h('article', { class: isMoving ? 'line-card is-moving-line' : 'line-card' }, [
       h('div', { class: 'line-card-head' }, [
         createLineStack(hexagram, isExtraStatement ? undefined : lineNumber),
         h('span', { class: 'line-label', text: line.label }),
+        isMoving ? h('span', { class: 'moving-badge', text: '动爻' }) : null,
         h('span', { class: 'line-change' }, [
           h('span', { text: `${changeLabel} →` }),
           createHexagramChip(changed, this.callbacks.onNavigate),

@@ -19,18 +19,30 @@ export function createLineStack(hexagram: Hexagram, highlightLine?: number): HTM
   return stack;
 }
 
+export interface LabelledFigureOptions {
+  highlightLine?: number;
+  upperTag?: string;
+  lowerTag?: string;
+}
+
 /** The large figure in the panel header, with the two trigrams labelled. */
-export function createLabelledFigure(hexagram: Hexagram): HTMLElement {
-  const trigramLabel = (position: string, trigram: Hexagram['upper']) =>
+export function createLabelledFigure(
+  hexagram: Hexagram,
+  options: LabelledFigureOptions = {},
+): HTMLElement {
+  const trigramLabel = (position: string, trigram: Hexagram['upper'], tag?: string) =>
     h('div', { class: 'trigram-label' }, [
-      h('span', { class: 'trigram-position', text: position }),
+      h('span', { class: 'trigram-position' }, [
+        h('span', { text: position }),
+        tag ? h('span', { class: `trigram-role is-${tag === '体' ? 'body' : 'use'}`, text: tag }) : null,
+      ]),
       h('span', { class: 'trigram-name', text: `${trigram.name} · ${trigram.nature}` }),
     ]);
   return h('div', { class: 'figure' }, [
-    createLineStack(hexagram),
+    createLineStack(hexagram, options.highlightLine),
     h('div', { class: 'trigram-labels' }, [
-      trigramLabel('上卦', hexagram.upper),
-      trigramLabel('下卦', hexagram.lower),
+      trigramLabel('上卦', hexagram.upper, options.upperTag),
+      trigramLabel('下卦', hexagram.lower, options.lowerTag),
     ]),
   ]);
 }

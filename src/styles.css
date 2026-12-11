@@ -534,8 +534,29 @@ button {
 }
 
 .trigram-position {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--text-faint);
   font-size: 11px;
+}
+
+.trigram-role {
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.trigram-role.is-body {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.trigram-role.is-use {
+  background: color-mix(in srgb, var(--yin) 20%, transparent);
+  color: var(--text-muted);
 }
 
 .trigram-name {
@@ -1190,14 +1211,171 @@ button {
   border-color: var(--accent);
 }
 
+.button-count {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  line-height: 1.45;
+  vertical-align: 1px;
+}
+
 .cast-dialog {
-  width: min(340px, calc(100vw - 32px));
+  width: min(432px, calc(100vw - 32px));
 }
 
 .cast-form {
   display: grid;
   gap: 12px;
   margin-top: 14px;
+}
+
+.cast-method-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.cast-method-option {
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.cast-method-option:hover {
+  color: var(--text);
+}
+
+.cast-method-option[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.meihua-mode-group {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.meihua-mode-option {
+  padding: 5px 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.meihua-mode-option:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.meihua-mode-option[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cast-method-hint {
+  margin: -4px 0 0;
+  line-height: 1.55;
+}
+
+.meihua-fields {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.meihua-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.meihua-field {
+  display: grid;
+  gap: 5px;
+}
+
+.meihua-field > span,
+.meihua-field-header label {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.meihua-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inline-link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.inline-link-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.meihua-fields input,
+.meihua-fields select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.meihua-fields input:focus,
+.meihua-fields select:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.meihua-text-count {
+  margin: -2px 0 0;
+  font-size: 12px;
 }
 
 .cast-form textarea {
@@ -1212,11 +1390,11 @@ button {
   font-size: 16px;
 }
 
-.cast-form button {
+.cast-form button[type='submit'] {
   justify-self: end;
 }
 
-.cast-form button:disabled {
+.cast-form button[type='submit']:disabled {
   color: var(--text-faint);
   border-color: var(--border);
   cursor: default;
@@ -1241,13 +1419,26 @@ button {
 }
 
 .cast-time,
+.cast-submeta,
+.cast-lunar,
 .cast-row {
   color: var(--text-muted);
   font-size: 13px;
 }
 
 .cast-time {
-  margin: 2px 0 16px;
+  margin: 2px 0 6px;
+}
+
+.cast-submeta {
+  margin: 0 0 10px;
+  color: var(--accent);
+}
+
+.cast-lunar {
+  margin: 0 0 14px;
+  color: var(--accent);
+  line-height: 1.5;
 }
 
 .cast-lines {
@@ -1260,9 +1451,22 @@ button {
 
 .cast-row {
   display: grid;
-  grid-template-columns: 2em 1fr 2em;
+  grid-template-columns: 2.2em 1fr 3.6em;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
+}
+
+.cast-row.is-moving {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cast-row.is-moving .line.is-yang {
+  background: var(--accent);
+}
+
+.cast-row.is-moving .line.is-yin {
+  background: linear-gradient(to right, var(--accent) 0 40%, transparent 40% 60%, var(--accent) 60% 100%);
 }
 
 .cast-row .line {
@@ -1275,6 +1479,7 @@ button {
 
 .cast-value {
   text-align: right;
+  white-space: nowrap;
 }
 
 .cast-progress {
@@ -1282,4 +1487,370 @@ button {
   color: var(--accent);
   text-align: center;
   font-family: var(--font-serif);
+}
+
+/* Moving line highlight in line cards. */
+
+.line-card.is-moving-line {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--card));
+}
+
+.moving-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Mei Hua Yi Shu tab. */
+
+.meihua-triad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.meihua-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  text-align: center;
+  transition: border-color 0.15s;
+}
+
+.meihua-card.is-clickable {
+  cursor: pointer;
+}
+
+.meihua-card.is-clickable:hover {
+  border-color: var(--accent);
+}
+
+.meihua-card .line-stack {
+  font-size: 38px;
+  margin: 2px 0;
+}
+
+.meihua-stage {
+  color: var(--text-faint);
+  font-size: 11.5px;
+}
+
+.meihua-hex-name {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.meihua-trigram-meta {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.meihua-stage-note {
+  color: var(--accent);
+  font-size: 11.5px;
+}
+
+.meihua-body-highlight {
+  color: var(--text);
+}
+
+.meihua-relations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meihua-relation-row {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.meihua-relation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.meihua-relation-stage {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.meihua-relation-trigram {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.meihua-verdict {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.meihua-verdict.is-use-generates-body,
+.meihua-verdict.is-bihe {
+  background: color-mix(in srgb, var(--relation-reversed) 18%, transparent);
+  color: var(--relation-reversed);
+}
+
+.meihua-verdict.is-body-overcomes-use {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.meihua-verdict.is-body-generates-use {
+  background: color-mix(in srgb, var(--relation-nuclear) 18%, transparent);
+  color: var(--relation-nuclear);
+}
+
+.meihua-verdict.is-use-overcomes-body {
+  background: color-mix(in srgb, var(--relation-opposite) 18%, transparent);
+  color: var(--relation-opposite);
+}
+
+.meihua-relation-desc {
+  margin: 6px 0 0 !important;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.meihua-calc {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 13px;
+}
+
+.meihua-calc dt {
+  color: var(--text-faint);
+}
+
+.meihua-calc dd {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* Local cast history dialog. */
+
+.history-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 30px 12px 14px;
+  text-align: center;
+}
+
+.history-empty p {
+  margin: 0;
+}
+
+.history-empty .pill-button {
+  margin-top: 8px;
+}
+
+.history-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.history-clear-button {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.history-clear-button:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.history-clear-button.is-confirming {
+  border-color: var(--relation-opposite);
+  background: color-mix(in srgb, var(--relation-opposite) 15%, transparent);
+  color: var(--relation-opposite);
+}
+
+.history-filter {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.history-filter:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.history-no-match {
+  margin: 18px 0 4px;
+  text-align: center;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  transition: border-color 0.15s;
+}
+
+.history-item:hover {
+  border-color: var(--border-strong);
+}
+
+.history-item-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 8px 12px 14px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-item-main .line-stack {
+  margin-top: 3px;
+  font-size: 30px;
+}
+
+.history-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-question {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 12.5px;
+}
+
+.history-method {
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.history-method.is-meihua {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.history-method.is-liuyao {
+  background: color-mix(in srgb, var(--yin) 18%, transparent);
+  color: var(--text-muted);
+}
+
+.history-hexagram {
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+}
+
+.history-meta .meihua-verdict {
+  margin-left: 0;
+  font-size: 11.5px;
+}
+
+.history-time {
+  margin: 4px 0 0;
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.history-delete {
+  align-self: flex-start;
+  margin: 6px 6px 0 0;
+  font-size: 18px;
+  color: var(--text-faint);
+}
+
+.history-delete:hover {
+  color: var(--relation-opposite);
+  border-color: color-mix(in srgb, var(--relation-opposite) 45%, transparent);
+}
+
+@media (max-width: 460px) {
+  .meihua-triad {
+    grid-template-columns: 1fr;
+  }
+
+  .meihua-fields input,
+  .meihua-fields select,
+  .history-filter {
+    font-size: 16px;
+  }
 }

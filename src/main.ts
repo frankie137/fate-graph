@@ -1,5 +1,6 @@
 import { guideOf } from './content/index.ts';
 import { HEXAGRAMS, TRIGRAMS, hexagramByNumber, type Hexagram } from './domain/hexagrams.ts';
+import { normalizeCastReading, type CastReading } from './domain/history.ts';
 import { SphereScene } from './scene/sphere-scene.ts';
 import {
   THEMES,
@@ -8,10 +9,11 @@ import {
   saveTheme,
   type Theme,
 } from './theme/themes.ts';
-import { bindCasting, type CastReading } from './ui/casting.ts';
+import { bindCasting } from './ui/casting.ts';
 import { DetailPanel } from './ui/detail-panel.ts';
 import { h } from './ui/dom.ts';
 import { createHexagramChip } from './ui/figure.ts';
+import { HistoryDialog } from './ui/history-dialog.ts';
 import { SearchBox } from './ui/search-box.ts';
 
 function requireElement<T extends HTMLElement>(id: string): T {
@@ -26,6 +28,7 @@ const tooltip = requireElement('tooltip');
 const rotateToggle = requireElement<HTMLButtonElement>('rotate-toggle');
 const catalogDialog = requireElement<HTMLDialogElement>('catalog-dialog');
 const castDialog = requireElement<HTMLDialogElement>('cast-dialog');
+const historyDialogEl = requireElement<HTMLDialogElement>('history-dialog');
 const primerDialog = requireElement<HTMLDialogElement>('primer-dialog');
 
 const themeToggle = requireElement<HTMLButtonElement>('theme-toggle');
@@ -55,6 +58,9 @@ const searchBox = new SearchBox(requireElement('search'), (hexagram) => navigate
 function navigateTo(hexagram: Hexagram | null): void {
   const hash = hexagram ? `#/${hexagram.number}` : '';
   if (window.location.hash === hash) {
+    if (history.state !== null) {
+      history.replaceState(null, '', hash || window.location.pathname + window.location.search);
+    }
     applyRoute();
     return;
   }
@@ -66,6 +72,17 @@ function navigateTo(hexagram: Hexagram | null): void {
   }
 }
 
+function openReading(hexagram: Hexagram, reading: CastReading): void {
+  const hash = `#/${hexagram.number}`;
+  if (window.location.hash === hash) {
+    history.replaceState(reading, '', hash);
+  } else {
+    history.pushState(reading, '', hash);
+  }
+  applyRoute();
+  document.querySelector<HTMLElement>('.panel-title h2')?.focus({ preventScroll: true });
+}
+
 function hexagramFromHash(): Hexagram | null {
   const match = /^#\/(\d+)$/.exec(window.location.hash);
   const number = match ? Number(match[1]) : Number.NaN;
@@ -74,8 +91,9 @@ function hexagramFromHash(): Hexagram | null {
 
 function applyRoute(): void {
   if (castDialog.open) castDialog.close();
+  if (historyDialogEl.open) historyDialogEl.close();
   const hexagram = hexagramFromHash();
-  const reading: CastReading | undefined = typeof history.state?.castAt === 'number' ? history.state : undefined;
+  const reading = hexagram ? normalizeCastReading(history.state, hexagram.number) : undefined;
   if (hexagram) {
     panel.show(hexagram, reading);
   } else {
@@ -203,8 +221,10 @@ rotateToggle.addEventListener('click', () => {
 });
 
 document.addEventListener('keydown', (event) => {
-  const isTyping = event.target instanceof HTMLInputElement;
-  const dialogOpen = catalogDialog.open || primerDialog.open || castDialog.open;
+  const isTyping =
+    event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement;
+  const dialogOpen =
+    catalogDialog.open || primerDialog.open || castDialog.open || historyDialogEl.open;
   if (event.key === '/' && !isTyping && !dialogOpen) {
     event.preventDefault();
     searchBox.focus();
@@ -216,17 +236,21 @@ document.addEventListener('keydown', (event) => {
 });
 
 window.addEventListener('hashchange', applyRoute);
+window.addEventListener('popstate', applyRoute);
 
-bindCasting(requireElement('start-cast'), castDialog, (hexagram, reading) => {
-  const hash = `#/${hexagram.number}`;
-  if (window.location.hash === hash) {
-    history.replaceState(reading, '', hash);
-  } else {
-    history.pushState(reading, '', hash);
-  }
-  applyRoute();
-  document.querySelector<HTMLElement>('.panel-title h2')?.focus({ preventScroll: true });
+const castController = bindCasting(requireElement<HTMLButtonElement>('start-cast'), castDialog, (hexagram, reading) => {
+  historyDialog.record(reading);
+  openReading(hexagram, reading);
 });
+
+const historyDialog = new HistoryDialog(
+  requireElement<HTMLButtonElement>('open-history'),
+  historyDialogEl,
+  {
+    onSelect: (entry) => openReading(hexagramByNumber(entry.hexagramNumber), entry),
+    onStartCast: () => castController.open(),
+  },
+);
 
 buildCatalog();
 buildTrigramTable();
